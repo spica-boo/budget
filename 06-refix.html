@@ -21,6 +21,16 @@ h1{font-family:'Fraunces',serif;font-weight:300;font-size:26px;color:var(--accen
 .panel-title{font-family:'Fraunces',serif;font-weight:600;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border)}
 .sec-label{font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin:16px 2px 8px;display:flex;align-items:center;gap:8px}
 .sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.panel-title{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.panel-title:hover .pt{color:var(--text)}
+.panel-title .pt{flex:none;transition:color .15s}
+.panel-title .sum{flex:1;min-width:0;text-align:right;font-family:'DM Mono',monospace;font-size:10px;font-weight:400;color:var(--accent3);text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel-title .chev{margin-left:auto;color:var(--muted);font-size:11px;transition:transform .15s}
+.panel.collapsed .chev{transform:rotate(-90deg)}
+.panel.collapsed > :not(.panel-title){display:none}
+.panel.collapsed .panel-title{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.panel:not(.collapsed) .sum{display:none}
+.coll-row{display:flex;gap:6px;margin-bottom:10px}
 .control-group{margin-bottom:12px}
 .control-label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px}
 .control-value{color:var(--text)}
@@ -115,8 +125,9 @@ input:focus,select:focus{border-color:var(--accent)}
 
   <!-- LEFT: inputs -->
   <div>
-    <div class="panel">
-      <div class="panel-title">Tranche to refix</div>
+    <div class="coll-row"><button class="btn" onclick="setAll(true)">Collapse all</button><button class="btn" onclick="setAll(false)">Expand all</button></div>
+    <div class="panel" data-key="tranche">
+      <div class="panel-title" onclick="togglePanel('tranche')"><span class="pt">Tranche to refix</span><span class="sum" id="sum-tranche"></span><span class="chev">▾</span></div>
       <div class="control-group">
         <div class="control-label"><span>Tranche</span></div>
         <select id="trSel" onchange="pickTranche(this.value)"></select>
@@ -133,16 +144,16 @@ input:focus,select:focus{border-color:var(--accent)}
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-title">Offered terms &amp; rates</div>
+    <div class="panel" data-key="offers">
+      <div class="panel-title" onclick="togglePanel('offers')"><span class="pt">Offered terms &amp; rates</span><span class="sum" id="sum-offers"></span><span class="chev">▾</span></div>
       <div class="offer-head"><span>Term</span><span></span><span>Rate</span><span></span><span></span></div>
       <div id="offers"></div>
       <button class="btn" onclick="addOffer()" style="margin-top:4px">+ Add term</button>
       <div class="hint">Term is in months (6, 12, 18, 24, 36…). Use the rate you were actually quoted.</div>
     </div>
 
-    <div class="panel">
-      <div class="panel-title">Assumptions</div>
+    <div class="panel" data-key="assume">
+      <div class="panel-title" onclick="togglePanel('assume')"><span class="pt">Assumptions</span><span class="sum" id="sum-assume"></span><span class="chev">▾</span></div>
       <div class="control-group">
         <div class="control-label"><span>Rate when a shorter term rolls</span><span class="control-value" id="rollLbl"></span></div>
         <input type="number" id="roll" step="0.01" min="0" oninput="setRoll(this.value)">
@@ -161,8 +172,8 @@ input:focus,select:focus{border-color:var(--accent)}
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-title">What matters most</div>
+    <div class="panel" data-key="priority">
+      <div class="panel-title" onclick="togglePanel('priority')"><span class="pt">What matters most</span><span class="sum" id="sum-priority"></span><span class="chev">▾</span></div>
       <div class="pri" id="pri"></div>
     </div>
   </div>
@@ -178,7 +189,7 @@ const KEY = 'alisterway_suite_v1';
 const load = () => { try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};} };
 function persist(){
   const s = load();
-  s.refix = { tr:S.tr, balEdit:S.balEdit, expEdit:S.expEdit, offers:S.offers, roll:S.roll, horizon:S.horizon, priority:S.priority };
+  s.refix = { tr:S.tr, balEdit:S.balEdit, expEdit:S.expEdit, offers:S.offers, roll:S.roll, horizon:S.horizon, priority:S.priority, collapsed:S.collapsed };
   try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
 }
 
@@ -213,7 +224,7 @@ const PRIORITIES = {
 let S = {
   tr:null, balEdit:null, expEdit:null,
   offers:[{term:6,rate:4.89},{term:12,rate:4.99},{term:24,rate:5.39}],
-  roll:null, horizon:null, priority:'cost'
+  roll:null, horizon:null, priority:'cost', collapsed:{}
 };
 (function init(){
   const saved = load().refix;
@@ -225,6 +236,7 @@ let S = {
     S.roll = saved.roll ?? null;
     S.horizon = saved.horizon ?? null;
     if(PRIORITIES[saved.priority]) S.priority = saved.priority;
+    if(saved.collapsed && typeof saved.collapsed==='object') S.collapsed = saved.collapsed;
   }
   const trs = getTranches();
   const fixed = trs.filter(t=>t.exp && pm(t.exp)!=null);
@@ -256,6 +268,20 @@ function renderPriorities(){
     <div class="pri-opt ${S.priority===k?'on':''}" onclick="setPriority('${k}')">
       <b>${p.name}</b><span>${p.desc}</span>
     </div>`).join('');
+}
+
+// ── Collapsible panels ────────────────────────────────────────────────────────
+const PANEL_KEYS = ['tranche','offers','assume','priority','rec','options','breakeven','timeline','checks'];
+function applyCollapsed(){
+  document.querySelectorAll('.panel[data-key]').forEach(el=>el.classList.toggle('collapsed', !!S.collapsed[el.dataset.key]));
+}
+function togglePanel(key){ S.collapsed[key] = !S.collapsed[key]; applyCollapsed(); persist(); }
+function setAll(flag){ PANEL_KEYS.forEach(k=>{ S.collapsed[k] = flag; }); applyCollapsed(); persist(); }
+function panel(key, title, sum, inner, cls){
+  return `<div class="panel${cls?' '+cls:''}${S.collapsed[key]?' collapsed':''}" data-key="${key}">
+    <div class="panel-title" onclick="togglePanel('${key}')"><span class="pt">${title}</span><span class="sum">${sum||''}</span><span class="chev">▾</span></div>
+    ${inner}
+  </div>`;
 }
 
 // ── Input handlers ────────────────────────────────────────────────────────────
@@ -423,47 +449,37 @@ function render(c){
     </div>`;
   }).join('');
 
-  el.innerHTML = `
-    <div class="panel rec">
-      <div class="panel-title">Ranked by: ${pri.name}</div>
-      <div class="rec-chip">#1 for ${pri.name.toLowerCase()}</div>
+  const plural = (n,w) => n+' '+w+(n===1?'':'s');
+  el.innerHTML =
+    panel('rec', `Ranked by: ${pri.name}`, `${termLbl(top.term)} @ ${top.rate.toFixed(2)}%`,
+      `<div class="rec-chip">#1 for ${pri.name.toLowerCase()}</div>
       <div class="rec-main">${termLbl(top.term)} @ ${top.rate.toFixed(2)}%<small>${c.sel.name} · ${money(c.bal)} · new expiry ${lbl(top.newExp)}</small></div>
       <div class="rec-why">${reasonFor(top,c)}</div>
-      <div class="rec-note">${notes}</div>
-    </div>
+      <div class="rec-note">${notes}</div>`, 'rec') +
 
-    <div class="sec-label">All options, ranked</div>
-    <div class="panel">
-      <div class="panel-title">Options under "${pri.name}"</div>
-      ${optsHtml}
-      <div class="hint">Interest is an estimate on the refixed balance only, ignoring repayments and the offset.</div>
-    </div>
+    `<div class="sec-label">All options, ranked</div>` +
+    panel('options', `Options under "${pri.name}"`, plural(c.ranked.length,'option'),
+      `${optsHtml}
+      <div class="hint">Interest is an estimate on the refixed balance only, ignoring repayments and the offset.</div>`) +
 
-    <div class="sec-label">What would have to be true</div>
-    <div class="panel">
-      <div class="panel-title">Break-even rate at the next roll</div>
-      ${beHtml}
-    </div>
+    `<div class="sec-label">What would have to be true</div>` +
+    panel('breakeven', 'Break-even rate at the next roll', c.pairs.length ? plural(c.pairs.length,'comparison') : '', beHtml) +
 
-    <div class="sec-label">Where it lands against your other tranches</div>
-    <div class="panel">
-      <div class="panel-title">Expiry timeline</div>
-      <div class="tl">${lines}${rows}</div>
-      <div class="hint">Dashed lines are your other fixed expiries. An amber dot means that option's new expiry falls within a month of another tranche.</div>
-    </div>
+    `<div class="sec-label">Where it lands against your other tranches</div>` +
+    panel('timeline', 'Expiry timeline', '',
+      `<div class="tl">${lines}${rows}</div>
+      <div class="hint">Dashed lines are your other fixed expiries. An amber dot means that option's new expiry falls within a month of another tranche.</div>`) +
 
-    <div class="sec-label">Before you lock</div>
-    <div class="panel">
-      <div class="panel-title">Things to check</div>
-      <ul class="checks">
+    `<div class="sec-label">Before you lock</div>` +
+    panel('checks', 'Things to check', '',
+      `<ul class="checks">
         <li><b>The offset only helps the floating tranche.</b> Interest on any fixed tranche isn't reduced by your offset, so these rates apply to the full balance.</li>
         <li><b>Break fees.</b> If you might sell, refinance or repay a large lump sum during the term, longer fixes can cost more to exit, and many lenders cap extra repayments on fixed terms.</li>
         <li><b>Which rate band you qualify for.</b> Special rates often depend on your loan-to-value ratio, so confirm the quoted rates apply to your lending.</li>
         <li><b>Lock window and timing.</b> Check when you can lock, how long a locked rate holds, and whether a data release (like an OCR announcement) falls before your deadline.</li>
         <li><b>Ask for a match.</b> Rates are often negotiable, so a better offer from another lender is worth taking back to yours.</li>
       </ul>
-      <div class="disc">This compares the maths of the options you enter and doesn't forecast rates. It isn't financial advice. A mortgage adviser or your lender can confirm details specific to your loan.</div>
-    </div>`;
+      <div class="disc">This compares the maths of the options you enter and doesn't forecast rates. It isn't financial advice. A mortgage adviser or your lender can confirm details specific to your loan.</div>`);
 }
 
 function update(){
@@ -473,6 +489,12 @@ function update(){
   document.getElementById('trSum').innerHTML =
     `<b>${t.name}</b> · ${money(t.bal)} · currently ${t.rate.toFixed(2)}%<br>fixed term ends <b>${lbl(c.expIdx)}</b>${c.expIdx<nowIdx?' (already ended, so a new term starts now)':''}`;
   document.getElementById('balLbl').textContent = money(c.bal);
+  // one-line summaries shown when a panel is collapsed
+  const shortT = x => x%12===0 ? (x/12)+'y' : x+'m';
+  document.getElementById('sum-tranche').textContent  = `${t.name} · ${money(c.bal)} · ends ${lbl(c.expIdx)}`;
+  document.getElementById('sum-offers').textContent   = c.offers.length ? c.offers.map(o=>`${shortT(o.term)} ${o.rate.toFixed(2)}`).join(' · ') : 'none yet';
+  document.getElementById('sum-assume').textContent   = c.offers.length ? `later rolls ${c.R.toFixed(2)}% · ${c.H}m` : '';
+  document.getElementById('sum-priority').textContent = PRIORITIES[S.priority].name;
   const low = lowestRate();
   document.getElementById('roll').placeholder = low ? `auto (${low.toFixed(2)})` : 'auto';
   document.getElementById('rollLbl').textContent = (S.roll!=null ? S.roll : low) ? ((S.roll!=null?S.roll:low).toFixed(2)+'%') : '';
@@ -526,6 +548,7 @@ renderTrancheSelect();
 renderOffers();
 renderPriorities();
 syncTrancheFields();
+applyCollapsed();
 update();
 </script>
 </body>
