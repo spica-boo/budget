@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refix Advisor — Alister Way</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap');
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2330;--border:#2a3441;--accent:#58c4a0;--accent2:#f0a05a;--accent3:#7da7d9;--danger:#e05c6a;--text:#e2e8f0;--muted:#6e7d8e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;font-size:13px;min-height:100vh;padding:20px}
+.suite-nav{display:flex;gap:6px;margin-bottom:20px;align-items:center;flex-wrap:wrap}
+.suite-nav a{padding:5px 14px;border-radius:5px;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;text-decoration:none;border:1px solid var(--border);color:var(--muted);transition:all 0.15s}
+.suite-nav a.active{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:500}
+.suite-nav a:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+.suite-title{font-family:'Fraunces',serif;font-weight:300;font-size:11px;color:var(--muted);margin-right:8px;letter-spacing:0.06em}
+h1{font-family:'Fraunces',serif;font-weight:300;font-size:26px;color:var(--accent);margin-bottom:2px}
+.subtitle{color:var(--accent3);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:18px}
+.layout{display:grid;grid-template-columns:360px 1fr;gap:14px;max-width:1160px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.panel-title{font-family:'Fraunces',serif;font-weight:600;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.sec-label{font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin:16px 2px 8px;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.control-group{margin-bottom:12px}
+.control-label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px}
+.control-value{color:var(--text)}
+input[type=number],input[type=month],select{background:var(--bg);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:5px 8px;outline:none;width:100%;transition:border-color 0.15s;-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus{border-color:var(--accent)}
+.hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:4px}
+.offer-head,.offer-row{display:grid;grid-template-columns:1fr 14px 1fr 14px 26px;gap:6px;align-items:center;margin-bottom:6px}
+.offer-head span{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em}
+.unit{font-size:10px;color:var(--muted)}
+.x{background:none;border:1px solid var(--border);color:var(--muted);border-radius:5px;cursor:pointer;height:28px;font-family:'DM Mono',monospace;transition:all .15s}
+.x:hover{border-color:var(--danger);color:var(--danger)}
+.btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:4px 11px;font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.on{border-color:var(--accent);color:var(--accent);background:rgba(88,196,160,0.1)}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.pri{display:flex;flex-direction:column;gap:6px}
+.pri-opt{border:1px solid var(--border);background:var(--surface2);border-radius:8px;padding:8px 10px;cursor:pointer;transition:all .15s}
+.pri-opt:hover{border-color:var(--accent)}
+.pri-opt.on{border-color:var(--accent);background:rgba(88,196,160,0.08)}
+.pri-opt b{display:block;font-size:11px;font-weight:500;color:var(--text)}
+.pri-opt span{font-size:10px;color:var(--muted);line-height:1.4}
+.pri-opt.on b{color:var(--accent)}
+.tr-sum{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
+.tr-sum b{color:var(--text);font-weight:500}
+.rec{border-left:3px solid var(--accent)}
+.rec-chip{display:inline-block;font-size:9px;text-transform:uppercase;letter-spacing:0.08em;padding:2px 8px;border-radius:3px;background:rgba(88,196,160,0.15);color:var(--accent);margin-bottom:8px}
+.rec-main{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:var(--accent);line-height:1.1}
+.rec-main small{font-family:'DM Mono',monospace;font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
+.rec-why{font-size:11px;color:var(--text);line-height:1.7;margin-top:8px}
+.rec-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:6px}
+.rec-note b,.rec-why b{font-weight:500}
+.warn{color:var(--accent2)}
+.opt{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:7px}
+.opt.top{border-color:var(--accent)}
+.opt-rank{font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--muted)}
+.opt.top .opt-rank{color:var(--accent)}
+.opt-title{font-size:13px;color:var(--text);font-weight:500}
+.opt-title span{color:var(--accent3);font-weight:400;margin-left:4px}
+.opt-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.bar{height:4px;background:var(--bg);border-radius:2px;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent3);border-radius:2px}
+.opt.top .bar i{background:var(--accent)}
+.opt-metrics{display:flex;gap:16px;text-align:right}
+.opt-metrics div{display:flex;flex-direction:column;gap:2px}
+.k{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em}
+.v{font-size:12px;color:var(--text)}
+.d{font-size:10px;color:var(--muted)}
+.be-row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:11px;line-height:1.6}
+.be-row:last-child{border-bottom:none}
+.be-row .be-val{font-family:'Fraunces',serif;font-size:18px;font-weight:600;color:var(--accent2);text-align:right}
+.be-row .be-sub{font-size:10px;color:var(--muted)}
+.tl{position:relative;margin-top:6px;padding-top:22px}
+.tl-line{position:absolute;top:22px;bottom:0;width:0;border-left:1px dashed rgba(125,167,217,0.45)}
+.tl-lbl{position:absolute;top:0;transform:translateX(-50%);font-size:9px;color:var(--accent3);white-space:nowrap}
+.tl-row{position:relative;height:28px;margin-bottom:4px;background:rgba(255,255,255,0.02);border-radius:4px}
+.tl-name{position:absolute;left:6px;top:7px;font-size:10px;color:var(--muted);z-index:2}
+.tl-dot{position:absolute;top:8px;width:12px;height:12px;border-radius:50%;background:var(--accent);transform:translateX(-50%);z-index:3}
+.tl-dot.clash{background:var(--accent2)}
+.tl-dot-lbl{position:absolute;top:7px;font-size:10px;color:var(--text);white-space:nowrap;z-index:3}
+.tl-axis{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:4px}
+.checks{list-style:none}
+.checks li{font-size:11px;color:var(--muted);line-height:1.6;padding:6px 0 6px 16px;position:relative;border-bottom:1px solid var(--border)}
+.checks li:last-child{border-bottom:none}
+.checks li::before{content:'›';position:absolute;left:3px;color:var(--accent);font-weight:500}
+.checks li b{color:var(--text);font-weight:500}
+.disc{font-size:10px;color:var(--muted);line-height:1.6;margin-top:10px}
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0.08em}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.opt{grid-template-columns:28px 1fr}.opt-metrics{grid-column:1/-1;justify-content:flex-start;text-align:left}}
+</style>
+</head>
+<body>
+
+<nav class="suite-nav">
+  <span class="suite-title">11 Alister Way</span>
+  <a href="01-mortgage.html">① Mortgage</a>
+  <a href="06-refix.html" class="active">② Refix Advisor</a>
+  <a href="04-budgets.html">③ Budgets</a>
+  <a href="02-kiwisaver.html">④ KiwiSaver & Wealth</a>
+  <a href="03-insurance.html">⑤ Insurance</a>
+  <a href="05-action-plan.html">⑥ Action Plan</a>
+  <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+    <button onclick="exportSuite()" style="padding:4px 11px;border-radius:5px;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">⬇ Export</button>
+    <label style="padding:4px 11px;border-radius:5px;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;border:1px solid var(--border);color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s" onmouseover="this.style.borderColor='var(--accent2)';this.style.color='var(--accent2)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">⬆ Import<input type="file" accept=".json" onchange="importSuite(event)" style="display:none"></label>
+  </div>
+</nav>
+
+<h1>Refix Advisor</h1>
+<p class="subtitle">Compare offered terms for an expiring tranche · ranked by what matters to you</p>
+
+<div class="layout">
+
+  <!-- LEFT: inputs -->
+  <div>
+    <div class="panel">
+      <div class="panel-title">Tranche to refix</div>
+      <div class="control-group">
+        <div class="control-label"><span>Tranche</span></div>
+        <select id="trSel" onchange="pickTranche(this.value)"></select>
+        <div class="tr-sum" id="trSum"></div>
+      </div>
+      <div class="control-group">
+        <div class="control-label"><span>Balance at refix</span><span class="control-value" id="balLbl"></span></div>
+        <input type="number" id="bal" min="0" step="100" oninput="setBal(this.value)" placeholder="$">
+        <div class="hint">Defaults to today's balance from the Mortgage tool. Enter a lower figure if you know what it will be at the refix date.</div>
+      </div>
+      <div class="control-group" style="margin-bottom:0">
+        <div class="control-label"><span>Current fixed term ends</span></div>
+        <input type="month" id="exp" oninput="setExp(this.value)">
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Offered terms &amp; rates</div>
+      <div class="offer-head"><span>Term</span><span></span><span>Rate</span><span></span><span></span></div>
+      <div id="offers"></div>
+      <button class="btn" onclick="addOffer()" style="margin-top:4px">+ Add term</button>
+      <div class="hint">Term is in months (6, 12, 18, 24, 36…). Use the rate you were actually quoted.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Assumptions</div>
+      <div class="control-group">
+        <div class="control-label"><span>Rate when a shorter term rolls</span><span class="control-value" id="rollLbl"></span></div>
+        <input type="number" id="roll" step="0.01" min="0" oninput="setRoll(this.value)">
+        <div class="pill-row" style="margin-top:7px">
+          <button class="btn" id="rb-auto" onclick="rollRel(null)">Auto</button>
+          <button class="btn" id="rb-m5" onclick="rollRel(-0.5)">−0.5</button>
+          <button class="btn" id="rb-p5" onclick="rollRel(0.5)">+0.5</button>
+          <button class="btn" id="rb-p10" onclick="rollRel(1)">+1.0</button>
+        </div>
+        <div class="hint">Auto assumes the next roll gets today's lowest offered rate. The buttons shift from that. This is an assumption to test, not a forecast.</div>
+      </div>
+      <div class="control-group" style="margin-bottom:0">
+        <div class="control-label"><span>Compare over (months)</span></div>
+        <input type="number" id="hz" min="1" step="1" oninput="setHz(this.value)">
+        <div class="hint">Blank uses the longest offered term.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">What matters most</div>
+      <div class="pri" id="pri"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: results -->
+  <div id="results"></div>
+
+</div>
+
+<script>
+// ── Storage ───────────────────────────────────────────────────────────────────
+const KEY = 'alisterway_suite_v1';
+const load = () => { try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};} };
+function persist(){
+  const s = load();
+  s.refix = { tr:S.tr, balEdit:S.balEdit, expEdit:S.expEdit, offers:S.offers, roll:S.roll, horizon:S.horizon, priority:S.priority };
+  try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pm  = s => { const m=/^(\d{4})-(\d{2})$/.exec(s||''); return m ? (+m[1])*12+(+m[2]-1) : null; };
+const lbl = i => MON[((i%12)+12)%12]+' '+Math.floor(i/12);
+const toStr = i => Math.floor(i/12)+'-'+String((i%12)+1).padStart(2,'0');
+const nowIdx = (()=>{ const d=new Date(); return d.getFullYear()*12+d.getMonth(); })();
+const money = n => (n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-NZ');
+const termLbl = t => t%12===0 ? `${t/12} year${t/12>1?'s':''}` : `${t} months`;
+const r2 = n => Math.round(n*100)/100;
+
+const DEFAULT_TR = [
+  {bal:119258,rate:4.92,exp:'2027-08'},
+  {bal:59360, rate:4.89,exp:'2026-08'},
+  {bal:120358,rate:4.99,exp:'2028-04'},
+  {bal:34246, rate:5.44,exp:null},
+];
+function getTranches(){
+  const t = load().mortgage?.tranches;
+  const src = (t&&t.length) ? t : DEFAULT_TR;
+  return src.map((x,i)=>({ i, name:'M'+(i+1), bal:Number(x.bal)||0, rate:Number(x.rate)||0, exp:x.exp||null }));
+}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const PRIORITIES = {
+  cost:      {name:'Lowest cost',      desc:'Least estimated interest over the comparison period.'},
+  certainty: {name:'Certainty',        desc:'Fix for as much of the period as possible, so fewer unknown rate resets.'},
+  spread:    {name:'Spread expiries',  desc:'Avoid new expiries landing on or near your other tranches.'}
+};
+let S = {
+  tr:null, balEdit:null, expEdit:null,
+  offers:[{term:6,rate:4.89},{term:12,rate:4.99},{term:24,rate:5.39}],
+  roll:null, horizon:null, priority:'cost'
+};
+(function init(){
+  const saved = load().refix;
+  if(saved){
+    if(typeof saved.tr==='number') S.tr=saved.tr;
+    S.balEdit = saved.balEdit ?? null;
+    S.expEdit = saved.expEdit ?? null;
+    if(Array.isArray(saved.offers) && saved.offers.length) S.offers = saved.offers;
+    S.roll = saved.roll ?? null;
+    S.horizon = saved.horizon ?? null;
+    if(PRIORITIES[saved.priority]) S.priority = saved.priority;
+  }
+  const trs = getTranches();
+  const fixed = trs.filter(t=>t.exp && pm(t.exp)!=null);
+  if(S.tr==null || !trs[S.tr] || !trs[S.tr].exp){
+    const upcoming = fixed.filter(t=>pm(t.exp)>=nowIdx).sort((a,b)=>pm(a.exp)-pm(b.exp));
+    S.tr = (upcoming[0]||fixed[0]||trs[0]).i;
+    S.balEdit = null; S.expEdit = null;
+  }
+})();
+
+// ── Left panel rendering ──────────────────────────────────────────────────────
+function renderTrancheSelect(){
+  const trs = getTranches().filter(t=>t.exp && pm(t.exp)!=null);
+  document.getElementById('trSel').innerHTML = trs.map(t =>
+    `<option value="${t.i}" ${t.i===S.tr?'selected':''}>${t.name} · ${money(t.bal)} · ends ${lbl(pm(t.exp))}</option>`).join('');
+}
+function renderOffers(){
+  document.getElementById('offers').innerHTML = S.offers.map((o,i)=>`
+    <div class="offer-row">
+      <input type="number" min="1" step="1" value="${o.term||''}" placeholder="months" oninput="setOffer(${i},'term',this.value)">
+      <span class="unit">mo</span>
+      <input type="number" min="0" step="0.01" value="${o.rate||''}" placeholder="rate" oninput="setOffer(${i},'rate',this.value)">
+      <span class="unit">%</span>
+      <button class="x" onclick="delOffer(${i})" title="Remove">×</button>
+    </div>`).join('');
+}
+function renderPriorities(){
+  document.getElementById('pri').innerHTML = Object.entries(PRIORITIES).map(([k,p])=>`
+    <div class="pri-opt ${S.priority===k?'on':''}" onclick="setPriority('${k}')">
+      <b>${p.name}</b><span>${p.desc}</span>
+    </div>`).join('');
+}
+
+// ── Input handlers ────────────────────────────────────────────────────────────
+function pickTranche(v){ S.tr=+v; S.balEdit=null; S.expEdit=null; syncTrancheFields(); persist(); update(); }
+function setBal(v){ const n=parseFloat(v); S.balEdit = isNaN(n)?null:n; persist(); update(); }
+function setExp(v){ S.expEdit = pm(v)!=null ? v : null; persist(); update(); }
+function setOffer(i,k,v){ S.offers[i][k] = parseFloat(v)||0; persist(); update(); }
+function addOffer(){ S.offers.push({term:0,rate:0}); renderOffers(); persist(); }
+function delOffer(i){ S.offers.splice(i,1); renderOffers(); persist(); update(); }
+function setRoll(v){ const n=parseFloat(v); S.roll = isNaN(n)?null:n; persist(); update(); }
+function rollRel(d){
+  if(d==null){ S.roll=null; document.getElementById('roll').value=''; }
+  else { S.roll = r2(lowestRate()+d); document.getElementById('roll').value = S.roll; }
+  persist(); update();
+}
+function setHz(v){ const n=parseInt(v); S.horizon = (isNaN(n)||n<=0)?null:n; persist(); update(); }
+function setPriority(k){ S.priority=k; renderPriorities(); persist(); update(); }
+function lowestRate(){ const r=S.offers.filter(o=>o.rate>0).map(o=>o.rate); return r.length?Math.min(...r):0; }
+
+function syncTrancheFields(){
+  const t = getTranches()[S.tr];
+  document.getElementById('bal').value = S.balEdit ?? t.bal;
+  document.getElementById('exp').value = S.expEdit ?? (t.exp||'');
+  document.getElementById('roll').value = S.roll ?? '';
+  document.getElementById('hz').value = S.horizon ?? '';
+}
+
+// ── Core calculation ──────────────────────────────────────────────────────────
+function compute(){
+  const trs = getTranches();
+  const sel = trs[S.tr];
+  const bal = S.balEdit ?? sel.bal;
+  const expStr = S.expEdit ?? sel.exp;
+  let expIdx = pm(expStr); if(expIdx==null) expIdx = nowIdx;
+  const startIdx = Math.max(expIdx, nowIdx);
+
+  const offers = S.offers.filter(o=>o.term>0 && o.rate>0)
+    .map(o=>({term:Math.round(o.term), rate:o.rate})).sort((a,b)=>a.term-b.term||a.rate-b.rate);
+  if(!offers.length || bal<=0) return {offers:[], sel, bal, startIdx, expIdx};
+
+  const maxTerm = Math.max(...offers.map(o=>o.term));
+  const H = S.horizon || maxTerm;
+  const low = Math.min(...offers.map(o=>o.rate));
+  const R = S.roll!=null ? S.roll : low;
+  const others = trs.filter(t=>t.i!==S.tr && t.exp && pm(t.exp)!=null && pm(t.exp)>=nowIdx)
+    .map(t=>({...t, idx:pm(t.exp)}));
+
+  offers.forEach(o=>{
+    const fixedM = Math.min(o.term,H), rollM = Math.max(0,H-o.term);
+    o.fixedM = fixedM; o.rollM = rollM;
+    o.interest = bal*(o.rate/100)*fixedM/12 + bal*(R/100)*rollM/12;
+    o.newExp = startIdx + o.term;
+    let nearest=null;
+    others.forEach(t=>{ const g=Math.abs(o.newExp-t.idx); if(!nearest||g<nearest.gap) nearest={gap:g,t}; });
+    o.nearest = nearest;
+    o.gap = nearest ? nearest.gap : Infinity;
+    o.clash = others.filter(t=>Math.abs(o.newExp-t.idx)<=1);
+    o.rolling = bal + o.clash.reduce((s,t)=>s+t.bal,0);
+  });
+  const cheapest = Math.min(...offers.map(o=>o.interest));
+  offers.forEach(o=>{ o.extra = o.interest-cheapest; o.spreadScore = Math.min(o.gap,6); });
+
+  const ranked = [...offers].sort((a,b)=>{
+    if(S.priority==='certainty') return (b.fixedM-a.fixedM) || (a.interest-b.interest);
+    if(S.priority==='spread')    return (b.spreadScore-a.spreadScore) || (a.interest-b.interest) || (b.term-a.term);
+    return (a.interest-b.interest) || (b.term-a.term);
+  });
+
+  // Break-even: shorter term S vs longer term L, over L's term
+  const pairs=[];
+  for(let i=0;i<offers.length;i++) for(let j=i+1;j<offers.length;j++){
+    const s=offers[i], l=offers[j];
+    if(l.term<=s.term) continue;
+    const be = (l.rate*l.term - s.rate*s.term)/(l.term-s.term);
+    const shortCost = bal*(s.rate*s.term + R*(l.term-s.term))/1200;
+    const longCost  = bal*(l.rate*l.term)/1200;
+    pairs.push({s,l,be,diff:longCost-shortCost});
+  }
+  return {offers, ranked, pairs, sel, bal, H, R, low, others, startIdx, expIdx, cheapest, autoRoll:S.roll==null};
+}
+
+// ── Results rendering ─────────────────────────────────────────────────────────
+function gapText(o){
+  if(!o.nearest) return 'no other fixed expiries';
+  return `${o.gap===0?'same month':o.gap+' mo'} · ${o.nearest.t.name}`;
+}
+function reasonFor(top, c){
+  const mx = c.ranked.length>1 ? c.ranked[0].interest : 0;
+  if(S.priority==='certainty'){
+    return `Fixes <b>${top.fixedM} of ${c.H} months</b>, so the fewest rate resets fall inside the period.`;
+  }
+  if(S.priority==='spread'){
+    return top.nearest
+      ? (top.gap>=6
+          ? `New expiry <b>${lbl(top.newExp)}</b> is at least 6 months from every other fixed tranche (nearest: ${top.nearest.t.name}, ${top.gap} months).`
+          : `Best available spacing: new expiry <b>${lbl(top.newExp)}</b> is ${top.gap===0?'in the same month as':top.gap+' month'+(top.gap>1?'s':'')+' from'} ${top.nearest.t.name}.`)
+      : `There are no other fixed expiries, so any term is well spaced.`;
+  }
+  return `Lowest estimated interest over <b>${c.H} months</b>: <b>${money(top.interest)}</b>, assuming later rolls at <b>${c.R.toFixed(2)}%</b>.`;
+}
+function render(c){
+  const el = document.getElementById('results');
+  if(!c.offers.length){
+    el.innerHTML = '<div class="panel"><div class="empty">Add at least one term and rate to compare</div></div>';
+    return;
+  }
+  const top = c.ranked[0];
+  const pri = PRIORITIES[S.priority];
+
+  // trade-off + close-call notes
+  let notes = '';
+  if(top.extra>0.5) notes += `Choosing this costs about <b class="warn">${money(top.extra)} more</b> than the cheapest option over ${c.H} months.<br>`;
+  else notes += `This is also the cheapest option on estimated interest.<br>`;
+  if(c.ranked.length>1){
+    const gapCost = Math.abs(c.ranked[1].interest-top.interest);
+    if(gapCost<=c.bal*0.0005*Math.max(1,c.H/12)) notes += `Close call: #2 (${termLbl(c.ranked[1].term)} @ ${c.ranked[1].rate.toFixed(2)}%) is within about ${money(gapCost)} on interest.<br>`;
+  }
+  if(top.clash.length) notes += `<b class="warn">Heads up:</b> this expiry lands in the same window as ${top.clash.map(t=>t.name).join(' and ')}, so ${money(top.rolling)} would reprice together.<br>`;
+  notes += `Later rolls assumed at ${c.R.toFixed(2)}%${c.autoRoll?' (auto)':''}. Change this on the left to test other outcomes.`;
+
+  const maxInt = Math.max(...c.offers.map(o=>o.interest));
+  const minInt = Math.min(...c.offers.map(o=>o.interest));
+
+  const optsHtml = c.ranked.map((o,i)=>{
+    const pct = maxInt>minInt ? 35+65*((o.interest-minInt)/(maxInt-minInt)) : 60;
+    return `<div class="opt ${i===0?'top':''}">
+      <div class="opt-rank">#${i+1}</div>
+      <div>
+        <div class="opt-title">${termLbl(o.term)}<span>@ ${o.rate.toFixed(2)}%</span></div>
+        <div class="opt-sub">New expiry ${lbl(o.newExp)}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="opt-metrics">
+        <div><span class="k">Est. interest (${c.H}m)</span><span class="v">${money(o.interest)}</span><span class="d">${o.extra>0.5?'+'+money(o.extra)+' vs cheapest':'cheapest'}</span></div>
+        <div><span class="k">Fixed for</span><span class="v">${o.fixedM} of ${c.H}m</span><span class="d">${o.rollM>0?'then rolls':'whole period'}</span></div>
+        <div><span class="k">Nearest other expiry</span><span class="v ${o.clash.length?'warn':''}">${gapText(o)}</span><span class="d">${o.clash.length?money(o.rolling)+' reprices together':''}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const beHtml = c.pairs.length ? c.pairs.map(p=>{
+    const ahead = p.diff>=0;
+    return `<div class="be-row">
+      <div>
+        <b>${termLbl(p.s.term)} @ ${p.s.rate.toFixed(2)}%</b> vs <b>${termLbl(p.l.term)} @ ${p.l.rate.toFixed(2)}%</b><br>
+        <span class="be-sub">The shorter term wins unless the rate at the next roll is above this. At your assumed ${c.R.toFixed(2)}%, the shorter term is ${ahead?'ahead':'behind'} by about ${money(Math.abs(p.diff))} over ${p.l.term} months.</span>
+      </div>
+      <div class="be-val">${p.be.toFixed(2)}%</div>
+    </div>`;
+  }).join('') : '<div class="hint">Add a second term to see break-even rates.</div>';
+
+  // timeline
+  const pts = [c.startIdx, ...c.offers.map(o=>o.newExp), ...c.others.map(t=>t.idx)];
+  const t0 = Math.min(...pts)-1, t1 = Math.max(...pts)+1, span = Math.max(1,t1-t0);
+  const pos = i => ((i-t0)/span*100).toFixed(2);
+  const lines = c.others.map(t=>`<div class="tl-line" style="left:${pos(t.idx)}%"></div><div class="tl-lbl" style="left:${pos(t.idx)}%">${t.name} · ${lbl(t.idx)}</div>`).join('')
+    + `<div class="tl-lbl" style="left:${pos(c.startIdx)}%;color:var(--accent2)">${c.sel.name} ends · ${lbl(c.startIdx)}</div>`;
+  const rows = [...c.offers].sort((a,b)=>a.term-b.term).map(o=>{
+    const left = +pos(o.newExp);
+    const labelLeft = left>72 ? `right:${(100-left+1.5).toFixed(2)}%` : `left:${(left+1.5).toFixed(2)}%`;
+    return `<div class="tl-row">
+      <span class="tl-name">${termLbl(o.term)}</span>
+      <div class="tl-dot ${o.clash.length?'clash':''}" style="left:${left}%"></div>
+      <span class="tl-dot-lbl" style="${labelLeft}">${lbl(o.newExp)}</span>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="panel rec">
+      <div class="panel-title">Ranked by: ${pri.name}</div>
+      <div class="rec-chip">#1 for ${pri.name.toLowerCase()}</div>
+      <div class="rec-main">${termLbl(top.term)} @ ${top.rate.toFixed(2)}%<small>${c.sel.name} · ${money(c.bal)} · new expiry ${lbl(top.newExp)}</small></div>
+      <div class="rec-why">${reasonFor(top,c)}</div>
+      <div class="rec-note">${notes}</div>
+    </div>
+
+    <div class="sec-label">All options, ranked</div>
+    <div class="panel">
+      <div class="panel-title">Options under "${pri.name}"</div>
+      ${optsHtml}
+      <div class="hint">Interest is an estimate on the refixed balance only, ignoring repayments and the offset.</div>
+    </div>
+
+    <div class="sec-label">What would have to be true</div>
+    <div class="panel">
+      <div class="panel-title">Break-even rate at the next roll</div>
+      ${beHtml}
+    </div>
+
+    <div class="sec-label">Where it lands against your other tranches</div>
+    <div class="panel">
+      <div class="panel-title">Expiry timeline</div>
+      <div class="tl">${lines}${rows}</div>
+      <div class="hint">Dashed lines are your other fixed expiries. An amber dot means that option's new expiry falls within a month of another tranche.</div>
+    </div>
+
+    <div class="sec-label">Before you lock</div>
+    <div class="panel">
+      <div class="panel-title">Things to check</div>
+      <ul class="checks">
+        <li><b>The offset only helps the floating tranche.</b> Interest on any fixed tranche isn't reduced by your offset, so these rates apply to the full balance.</li>
+        <li><b>Break fees.</b> If you might sell, refinance or repay a large lump sum during the term, longer fixes can cost more to exit, and many lenders cap extra repayments on fixed terms.</li>
+        <li><b>Which rate band you qualify for.</b> Special rates often depend on your loan-to-value ratio, so confirm the quoted rates apply to your lending.</li>
+        <li><b>Lock window and timing.</b> Check when you can lock, how long a locked rate holds, and whether a data release (like an OCR announcement) falls before your deadline.</li>
+        <li><b>Ask for a match.</b> Rates are often negotiable, so a better offer from another lender is worth taking back to yours.</li>
+      </ul>
+      <div class="disc">This compares the maths of the options you enter and doesn't forecast rates. It isn't financial advice. A mortgage adviser or your lender can confirm details specific to your loan.</div>
+    </div>`;
+}
+
+function update(){
+  const c = compute();
+  // refresh dynamic placeholders and labels
+  const t = c.sel;
+  document.getElementById('trSum').innerHTML =
+    `<b>${t.name}</b> · ${money(t.bal)} · currently ${t.rate.toFixed(2)}%<br>fixed term ends <b>${lbl(c.expIdx)}</b>${c.expIdx<nowIdx?' (already ended, so a new term starts now)':''}`;
+  document.getElementById('balLbl').textContent = money(c.bal);
+  const low = lowestRate();
+  document.getElementById('roll').placeholder = low ? `auto (${low.toFixed(2)})` : 'auto';
+  document.getElementById('rollLbl').textContent = (S.roll!=null ? S.roll : low) ? ((S.roll!=null?S.roll:low).toFixed(2)+'%') : '';
+  document.getElementById('hz').placeholder = c.offers.length ? `auto (${c.H})` : 'auto';
+  ['auto','m5','p5','p10'].forEach(k=>document.getElementById('rb-'+k).classList.remove('on'));
+  if(S.roll==null) document.getElementById('rb-auto').classList.add('on');
+  else { const d=r2(S.roll-low); const map={'-0.5':'m5','0.5':'p5','1':'p10'}; if(map[String(d)]) document.getElementById('rb-'+map[String(d)]).classList.add('on'); }
+  render(c);
+}
+
+// ── Backup / Restore ──────────────────────────────────────────────────────────
+function exportSuite() {
+  const data = localStorage.getItem('alisterway_suite_v1') || '{}';
+  const date = new Date().toISOString().slice(0,10);
+  const filename = 'alisterway-backup-' + date + '.json';
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+}
+function importSuite(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      localStorage.setItem('alisterway_suite_v1', JSON.stringify(parsed));
+      const check = localStorage.getItem('alisterway_suite_v1');
+      if (!check) { alert('Import failed — localStorage write was blocked.'); return; }
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#58c4a0;color:#0d1117;text-align:center;padding:12px;font-family:DM Mono,monospace;font-size:13px;font-weight:500;z-index:9999';
+      banner.textContent = 'Backup restored successfully — reloading...';
+      document.body.appendChild(banner);
+      setTimeout(function(){ location.reload(); }, 1200);
+    } catch(err) {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#e05c6a;color:#fff;text-align:center;padding:12px;font-family:DM Mono,monospace;font-size:13px;z-index:9999';
+      banner.textContent = 'Invalid backup file - could not restore.';
+      document.body.appendChild(banner);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderTrancheSelect();
+renderOffers();
+renderPriorities();
+syncTrancheFields();
+update();
+</script>
+</body>
+</html>
